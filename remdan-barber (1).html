@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Remdan's Barbershop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --gold: #C9A84C;
+      --gold-light: #E8C96A;
+      --gold-pale: #F5E6B8;
+      --ink: #0E0B07;
+      --warm-dark: #1A1510;
+      --parchment: #FAF5E9;
+      --divider: #3A3020;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--ink);
+      color: var(--parchment);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    /* ── Noise texture overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 480px;
+      padding: 0 24px 60px;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      padding: 52px 0 36px;
+      animation: fadeDown 0.8s ease both;
+    }
+
+    .scissors-icon {
+      font-size: 2.2rem;
+      display: block;
+      margin-bottom: 14px;
+      filter: drop-shadow(0 0 12px rgba(201,168,76,0.5));
+    }
+
+    .shop-name-am {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 6vw, 2.1rem);
+      font-weight: 900;
+      color: var(--gold);
+      letter-spacing: 0.02em;
+      line-height: 1.15;
+      text-shadow: 0 2px 20px rgba(201,168,76,0.3);
+    }
+
+    .shop-name-en {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      font-size: 0.85rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold-pale);
+      margin-top: 6px;
+      opacity: 0.75;
+    }
+
+    .gold-rule {
+      width: 60px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 20px auto 0;
+    }
+
+    /* ── Price card ── */
+    .price-card {
+      background: var(--warm-dark);
+      border: 1px solid var(--divider);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      animation: fadeUp 0.8s 0.2s ease both;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(201,168,76,0.1);
+    }
+
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      padding: 18px 24px 14px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .price-list {
+      list-style: none;
+    }
+
+    .price-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 24px;
+      border-bottom: 1px solid rgba(58,48,32,0.6);
+      transition: background 0.2s;
+    }
+
+    .price-item:last-child { border-bottom: none; }
+
+    .price-item:hover {
+      background: rgba(201,168,76,0.05);
+    }
+
+    .service-name {
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--parchment);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .service-en {
+      font-size: 0.72rem;
+      color: var(--gold-pale);
+      opacity: 0.55;
+      font-weight: 300;
+    }
+
+    .price-tag {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      white-space: nowrap;
+    }
+
+    .price-unit {
+      font-size: 0.65rem;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      opacity: 0.6;
+      margin-left: 2px;
+    }
+
+    /* ── Note box ── */
+    .note-box {
+      background: rgba(201,168,76,0.08);
+      border: 1px solid rgba(201,168,76,0.25);
+      border-left: 3px solid var(--gold);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      font-size: 0.88rem;
+      color: var(--gold-pale);
+      line-height: 1.6;
+      animation: fadeUp 0.8s 0.35s ease both;
+    }
+
+    .note-box strong {
+      color: var(--gold);
+      display: block;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    /* ── Payment card ── */
+    .payment-card {
+      background: var(--warm-dark);
+      border: 1px solid var(--divider);
+      border-radius: 16px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      animation: fadeUp 0.8s 0.45s ease both;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(201,168,76,0.1);
+    }
+
+    .payment-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 18px;
+    }
+
+    .payment-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .payment-row:last-child { margin-bottom: 0; }
+
+    .payment-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .icon-telebirr { background: rgba(0, 100, 255, 0.15); border: 1px solid rgba(0,100,255,0.3); }
+    .icon-cbe      { background: rgba(0, 160, 70, 0.15);  border: 1px solid rgba(0,160,70,0.3); }
+
+    .payment-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold-pale);
+      opacity: 0.6;
+    }
+
+    .payment-number {
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--parchment);
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      user-select: all;
+    }
+
+    .copy-hint {
+      font-size: 0.65rem;
+      color: var(--gold);
+      opacity: 0;
+      transition: opacity 0.3s;
+      margin-left: 6px;
+    }
+
+    .payment-number:hover + .copy-hint,
+    .copy-hint.show { opacity: 1; }
+
+    /* ── Location ── */
+    .location-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 16px;
+      background: transparent;
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      color: var(--gold);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+      animation: fadeUp 0.8s 0.55s ease both;
+      margin-bottom: 20px;
+    }
+
+    .location-btn:hover {
+      background: var(--gold);
+      color: var(--ink);
+      box-shadow: 0 0 24px rgba(201,168,76,0.35);
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--parchment);
+      opacity: 0.25;
+      letter-spacing: 0.12em;
+      animation: fadeUp 0.8s 0.65s ease both;
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <header>
+      <span class="scissors-icon">✂️</span>
+      <div class="shop-name-am">ረምዳን የወንዶች ፀጉር ቤት</div>
+      <div class="shop-name-en">Remdan's Men's Barbershop</div>
+      <div class="gold-rule"></div>
+    </header>
+
+    <!-- Price List -->
+    <div class="price-card">
+      <div class="card-title">የዋጋ ዝርዝር &nbsp;·&nbsp; Price List</div>
+      <ul class="price-list">
+        <li class="price-item">
+          <span class="service-name">ፀጉር <span class="service-en">Haircut</span></span>
+          <span class="price-tag">200 <span class="price-unit">ETB</span></span>
+        </li>
+        <li class="price-item">
+          <span class="service-name">ፀጉር ና ፂም <span class="service-en">Haircut &amp; Beard</span></span>
+          <span class="price-tag">250 <span class="price-unit">ETB</span></span>
+        </li>
+        <li class="price-item">
+          <span class="service-name">ቅርፅ ና ፂም <span class="service-en">Shape &amp; Beard</span></span>
+          <span class="price-tag">170 <span class="price-unit">ETB</span></span>
+        </li>
+        <li class="price-item">
+          <span class="service-name">ጄል <span class="service-en">Gel</span></span>
+          <span class="price-tag">100 <span class="price-unit">ETB</span></span>
+        </li>
+        <li class="price-item">
+          <span class="service-name">ሻምፖ <span class="service-en">Shampoo</span></span>
+          <span class="price-tag">100 <span class="price-unit">ETB</span></span>
+        </li>
+        <li class="price-item">
+          <span class="service-name">ቀለም <span class="service-en">Hair Color</span></span>
+          <span class="price-tag">200 <span class="price-unit">ETB</span></span>
+        </li>
+        <li class="price-item">
+          <span class="service-name">የህፃን <span class="service-en">Children's Cut</span></span>
+          <span class="price-tag">170 <span class="price-unit">ETB</span></span>
+        </li>
+        <li class="price-item">
+          <span class="service-name">ስቲም / እጥበት / ስክራፕ <span class="service-en">Steam / Wash / Scrape</span></span>
+          <span class="price-tag">160 <span class="price-unit">ETB</span></span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Note -->
+    <div class="note-box">
+      <strong>📌 ማሳሰቢያ · Note</strong>
+      መብራት ከሌለ የጄኔሬተር 50 ብር ከሁሉም ያስጨምራል<br/>
+      <span style="opacity:0.7;font-size:0.82rem;">A 50 ETB generator surcharge applies during power outages.</span>
+    </div>
+
+    <!-- Payment -->
+    <div class="payment-card">
+      <div class="payment-title">💳 Payment Details</div>
+
+      <div class="payment-row">
+        <div class="payment-icon icon-telebirr">📱</div>
+        <div>
+          <div class="payment-label">Telebirr · ረምዳን ሙላቱ</div>
+          <span class="payment-number" onclick="copyText('0963238381', this)" title="Tap to copy">0963238381</span>
+          <span class="copy-hint" id="hint-telebirr">copied!</span>
+        </div>
+      </div>
+
+      <div class="payment-row">
+        <div class="payment-icon icon-cbe">🏦</div>
+        <div>
+          <div class="payment-label">CBE · ረምዳን ሙላቱ ወርናጋ</div>
+          <span class="payment-number" onclick="copyText('1000603510465', this)" title="Tap to copy">1000603510465</span>
+          <span class="copy-hint" id="hint-cbe">copied!</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Location -->
+    <a class="location-btn" href="https://maps.app.goo.gl/eVvTFctUBy1oWQ9R6?g_st=ac" target="_blank" rel="noopener">
+      📍 &nbsp; Find Us on Google Maps
+    </a>
+
+    <footer>
+      <div style="font-size:1.4rem; margin-bottom:8px;">🕘</div>
+      <div style="font-size:0.85rem; color: var(--gold); opacity:1; letter-spacing:0.2em; text-transform:uppercase; margin-bottom:6px;">የሥራ ሰዓት &nbsp;·&nbsp; Opening Hours</div>
+      <div style="font-size:1rem; color: var(--parchment); opacity:0.85; font-weight:500; letter-spacing:0.05em;">ሰኞ – እሑድ &nbsp;·&nbsp; Mon – Sun</div>
+      <div style="font-size:0.9rem; color: var(--gold-pale); opacity:0.65; margin-top:4px;">9:00 AM – 9:00 PM</div>
+    </footer>
+
+  </div>
+
+  <script>
+    function copyText(text, el) {
+      navigator.clipboard.writeText(text).then(() => {
+        // Find the sibling hint
+        const hint = el.nextElementSibling;
+        hint.classList.add('show');
+        setTimeout(() => hint.classList.remove('show'), 2000);
+      });
+    }
+  </script>
+</body>
+</html>
